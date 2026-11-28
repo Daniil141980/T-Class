@@ -1,0 +1,112 @@
+openapi: 3.0.3
+info:
+  title: T-Bank EDU sign-in
+  version: 1.0.0
+  description: |
+    Unofficial contract based on a supplied HAR and a verified EDU login.
+    Use twork.tbank.ru for /auth paths and edu.tbank.ru for /api paths.
+    Unknown response fields are intentionally left open. No secrets in examples.
+servers:
+  - url: https://twork.tbank.ru
+  - url: https://edu.tbank.ru
+paths:
+  /auth/connect/authorize:
+    get:
+      operationId: authorize
+      parameters:
+        - {in: query, name: client_id, required: true, schema: {type: string}}
+        - {in: query, name: response_type, required: true, schema: {type: string}}
+        - {in: query, name: response_mode, required: true, schema: {type: string}}
+        - {in: query, name: scope, required: true, schema: {type: string}}
+        - {in: query, name: redirect_uri, required: true, schema: {type: string}}
+        - {in: query, name: state, required: true, schema: {type: string}}
+      responses:
+        '302':
+          description: Login or callback redirect; inspect Location without following automatically
+          headers:
+            Location: {schema: {type: string}}
+  /auth/api/login/get-state:
+    post:
+      operationId: getLoginState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginContext'}
+      responses:
+        '200':
+          description: Current interactive login state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoginState'}
+  /auth/api/login/request:
+    post:
+      operationId: submitPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordRequest'}
+      responses:
+        '200':
+          description: Next login state; HTTP 200 alone does not prove successful authentication
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoginState'}
+  /api/auth/signin/v8:
+    post:
+      operationId: signIn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wo_code, features, data]
+              properties:
+                wo_code: {type: string}
+                features: {type: object, additionalProperties: {type: boolean}}
+                data: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Authenticated user plus token/refresh_token cookies
+          headers:
+            x-edu-csrf-token: {schema: {type: string}}
+            Set-Cookie: {schema: {type: string}, description: May occur multiple times}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: {type: object, additionalProperties: true}
+components:
+  schemas:
+    LoginContext:
+      type: object
+      required: [returnUrl, secondFactorOverFidoPriority]
+      properties:
+        returnUrl: {type: string}
+        secondFactorOverFidoPriority: {type: boolean}
+    PasswordRequest:
+      type: object
+      required: [login, password, action, currentStep, loginStateId, returnUrl, secondFactorOverFidoPriority]
+      properties:
+        login: {type: string}
+        password: {type: string, format: password, writeOnly: true}
+        action: {type: string}
+        currentStep: {type: string}
+        loginStateId: {type: string}
+        returnUrl: {type: string}
+        secondFactorOverFidoPriority: {type: boolean}
+        visitorId: {type: string}
+        visitorIdGenerationDuration: {type: number}
+    LoginState:
+      type: object
+      required: [currentStep]
+      properties:
+        currentStep: {type: string}
+        loginStateId: {type: string}
+        redirectUrl: {type: string}
+        hasValidationFailed: {type: boolean}
+        errorCode: {}

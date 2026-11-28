@@ -1,0 +1,27 @@
+# Gradle, Kotlin and compiled output
+.gradle/
+.kotlin/
+build/
+out/
+!**/src/main/**/build/
+!**/src/test/**/build/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+# Local editor settings
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local EDU authentication state and executable
+*.har
+client-profile.json
+session-go.json
+/tools/edu-auth/edu-auth
+/tools/edu-auth/edu-auth.exe
