@@ -1,6 +1,8 @@
 # Gradle, Kotlin and compiled output
 .gradle/
 .kotlin/
+.nessy/
+.playwright-mcp/
 build/
 out/
 !**/src/main/**/build/
